@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Architect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+
+        /* JSON Tree Specific Styles */
+        .json-tree {
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+        
+        .json-node {
+            position: relative;
+            padding-left: 20px;
+        }
+
+        /* Toggle Arrow */
+        .json-toggle {
+            position: absolute;
+            left: 2px;
+            top: 5px;
+            cursor: pointer;
+            width: 12px;
+            height: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+            user-select: none;
+            opacity: 0.7;
+        }
+        .json-toggle:hover {
+            opacity: 1;
+            color: #38bdf8;
+        }
+        .json-toggle.collapsed {
+            transform: rotate(-90deg);
+        }
+        
+        /* Syntax Highlighting */
+        .json-key { color: #93c5fd; } /* Blue-300 */
+        .json-string { color: #86efac; } /* Green-300 */
+        .json-number { color: #fca5a5; } /* Red-300 */
+        .json-boolean { color: #fcd34d; } /* Amber-300 */
+        .json-null { color: #94a3b8; font-style: italic; } /* Slate-400 */
+        .json-punctuation { color: #64748b; }
+
+        /* Preview for collapsed items */
+        .json-preview {
+            display: none;
+            color: #64748b;
+            font-style: italic;
+            font-size: 12px;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+        .collapsed > .json-children {
+            display: none;
+        }
+        .collapsed > .json-header > .json-preview {
+            display: inline;
+        }
+
+        .hover-bg:hover {
+            background-color: rgba(255,255,255,0.03);
+        }
+        
+        /* Tooltip helper */
+        [data-title]:hover::after {
+            content: attr(data-title);
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            white-space: nowrap;
+            z-index: 10;
+            border: 1px solid #334155;
+        }
+        .action-btn {
+            position: relative;
+        }
+    </style>
+</head>
+<body class="bg-[#0b1120] text-slate-300 h-screen flex flex-col overflow-hidden font-sans">
+
+    <!-- Header -->
+    <header class="bg-[#0f172a] border-b border-slate-800 p-4 flex justify-between items-center shrink-0 h-16">
+        <div class="flex items-center gap-3">
+            <div class="bg-blue-500/10 p-2 rounded-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight text-white">JSON <span class="text-blue-400">Architect</span></h1>
+        </div>
+        <div class="flex items-center gap-4 text-xs font-medium text-slate-500">
+            <span id="global-status">Auto-validating & Formatting Tool</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col md:flex-row overflow-hidden">
+        
+        <!-- Input Section -->
+        <section class="flex-1 flex flex-col border-b md:border-b-0 md:border-r border-slate-800 min-h-[300px]">
+            <!-- Input Toolbar -->
+            <div class="bg-[#0f172a] px-4 py-3 border-b border-slate-800 flex justify-between items-center">
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">Input</div>
+                <div class="flex items-center gap-3">
+                    <!-- Load Sample Icon -->
+                    <button onclick="loadSample()" class="action-btn text-slate-400 hover:text-blue-400 transition-colors" data-title="Load Sample">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </button>
+                    <!-- Minify Icon -->
+                    <button onclick="minifyInput()" class="action-btn text-slate-400 hover:text-white transition-colors" data-title="Minify (Compress)">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                    </button>
+                    <!-- Expand/Format Icon -->
+                    <button onclick="formatInput()" class="action-btn text-slate-400 hover:text-blue-400 transition-colors" data-title="Format (Expand)">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                        </svg>
+                    </button>
+                    <!-- Copy Icon -->
+                    <button onclick="copyInput()" class="action-btn text-slate-400 hover:text-emerald-400 transition-colors" data-title="Copy Raw">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+                        </svg>
+                    </button>
+                    <!-- Clear Icon -->
+                    <button onclick="clearAll()" class="action-btn text-slate-400 hover:text-red-400 transition-colors" data-title="Clear">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="relative flex-1 flex flex-col">
+                <textarea 
+                    id="json-input" 
+                    class="flex-1 bg-[#0b1120] p-4 font-mono text-sm focus:outline-none resize-none placeholder-slate-700 leading-relaxed"
+                    placeholder="Paste JSON here to start..."
+                    spellcheck="false"></textarea>
+                
+                <!-- Status Indicator Overlay -->
+                <div id="status-indicator" class="absolute bottom-2 right-4 text-xs font-mono opacity-0 transition-opacity duration-300 pointer-events-none">
+                    <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-400">
+                        <span class="w-2 h-2 rounded-full bg-slate-500" id="status-dot"></span>
+                        <span id="status-text">Ready</span>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Output Section -->
+        <section class="flex-1 flex flex-col bg-[#0f172a] relative">
+            <!-- Output Toolbar -->
+            <div class="bg-[#0f172a] px-4 py-3 border-b border-slate-800 flex justify-between items-center">
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">Visualizer</div>
+                <div class="flex gap-3">
+                    <button onclick="expandAll()" class="action-btn text-slate-400 hover:text-white transition-colors" data-title="Expand All">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </button>
+                    <button onclick="collapseAll()" class="action-btn text-slate-400 hover:text-white transition-colors" data-title="Collapse All">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" /></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="json-output" class="flex-1 p-4 overflow-auto font-mono text-sm relative bg-[#0f172a]">
+                <div class="text-slate-600 text-center mt-32 select-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    <p class="text-xs uppercase tracking-wide opacity-50">Waiting for data...</p>
+                </div>
+            </div>
+
+            <!-- Toast -->
+            <div id="toast" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-800 border border-slate-700 text-slate-200 px-4 py-2 rounded-md shadow-2xl text-xs font-medium translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50 flex items-center gap-2">
+                <span id="toast-icon"></span>
+                <span id="toast-msg">Notification</span>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const inputArea = document.getElementById('json-input');
+        const outputArea = document.getElementById('json-output');
+        const toast = document.getElementById('toast');
+        const statusIndicator = document.getElementById('status-indicator');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+
+        let debounceTimer;
+
+        // --- Event Listeners ---
+        
+        // Auto-convert on input with debounce
+        inputArea.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            updateStatus('processing');
+            debounceTimer = setTimeout(() => {
+                const raw = inputArea.value.trim();
+                if (raw) {
+                    processJSON(raw, false); // false = silent mode (no error toast)
+                } else {
+                    outputArea.innerHTML = getEmptyState();
+                    updateStatus('ready');
+                }
+            }, 300); // 300ms delay
+        });
+
+        // --- Core Functions ---
+
+        function loadSample() {
+            const sample = {
+                "projectName": "JSON Architect",
+                "version": 2.0,
+                "isActive": true,
+                "features": [
+                    "Real-time Validation",
+                    "Syntax Highlighting",
+                    "Minification"
+                ],
+                "settings": {
+                    "theme": "Dark",
+                    "autoSave": false,
+                    "maxLines": null
+                }
+            };
+            inputArea.value = JSON.stringify(sample, null, 4);
+            processJSON(inputArea.value, false);
+            showToast("Sample Loaded");
+        }
+
+        function processJSON(raw, showToastOnError = true) {
+            try {
+                const parsed = JSON.parse(raw);
+                
+                // Render Tree
+                outputArea.innerHTML = '';
+                const tree = createTree(parsed);
+                tree.className = 'json-tree';
+                outputArea.appendChild(tree);
+                
+                updateStatus('valid');
+                return parsed;
+
+            } catch (e) {
+                updateStatus('error');
+                if (showToastOnError) {
+                    showToast("Invalid JSON: " + e.message, true);
+                }
+                // Optional: Show error in output area nicely
+                outputArea.innerHTML = `
+                    <div class="mt-10 p-4 mx-4 bg-red-500/10 border border-red-500/20 rounded text-red-400 text-xs font-mono">
+                        <div class="font-bold mb-1">PARSING ERROR</div>
+                        ${e.message}
+                    </div>
+                `;
+                return null;
+            }
+        }
+
+        function minifyInput() {
+            const raw = inputArea.value.trim();
+            if (!raw) return;
+            const parsed = processJSON(raw, true); // Validate first
+            if (parsed) {
+                inputArea.value = JSON.stringify(parsed);
+                showToast("JSON Minified");
+            }
+        }
+
+        function formatInput() {
+            const raw = inputArea.value.trim();
+            if (!raw) return;
+            const parsed = processJSON(raw, true); // Validate first
+            if (parsed) {
+                inputArea.value = JSON.stringify(parsed, null, 4);
+                showToast("JSON Formatted");
+            }
+        }
+
+        function copyInput() {
+            const raw = inputArea.value;
+            if (!raw) return;
+            navigator.clipboard.writeText(raw).then(() => showToast("Input Copied"));
+        }
+
+        function clearAll() {
+            inputArea.value = '';
+            outputArea.innerHTML = getEmptyState();
+            updateStatus('ready');
+            inputArea.focus();
+        }
+
+        // --- Status Management ---
+
+        function updateStatus(state) {
+            statusIndicator.classList.remove('opacity-0');
+            
+            if (state === 'processing') {
+                statusDot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse';
+                statusText.textContent = 'Processing...';
+                statusText.className = 'text-blue-400';
+            } else if (state === 'valid') {
+                statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                statusText.textContent = 'Valid JSON';
+                statusText.className = 'text-emerald-400';
+                setTimeout(() => statusIndicator.classList.add('opacity-0'), 2000);
+            } else if (state === 'error') {
+                statusDot.className = 'w-2 h-2 rounded-full bg-red-500';
+                statusText.textContent = 'Invalid Syntax';
+                statusText.className = 'text-red-400';
+            } else {
+                statusIndicator.classList.add('opacity-0');
+            }
+        }
+
+        // --- Tree Generation (Same core logic, styled) ---
+
+        function createTree(data) {
+            const type = data === null ? 'null' : Array.isArray(data) ? 'array' : typeof data;
+            
+            if (type === 'object' || type === 'array') {
+                const isArray = type === 'array';
+                const container = document.createElement('div');
+                container.className = 'json-node';
+                
+                const header = document.createElement('div');
+                header.className = 'json-header hover-bg flex items-center';
+                
+                const toggle = document.createElement('span');
+                toggle.className = 'json-toggle text-slate-500';
+                toggle.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3 h-3"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>`;
+                
+                const openBracket = document.createElement('span');
+                openBracket.className = 'json-punctuation text-slate-500';
+                openBracket.textContent = isArray ? '[' : '{';
+                
+                const preview = document.createElement('span');
+                preview.className = 'json-preview';
+                const childCount = Object.keys(data).length;
+                preview.textContent = `${childCount} item${childCount !== 1 ? 's' : ''}`;
+                
+                header.appendChild(toggle);
+                header.appendChild(openBracket);
+                header.appendChild(preview);
+                container.appendChild(header);
+
+                const children = document.createElement('div');
+                children.className = 'json-children border-l border-slate-700/50 ml-1.5 pl-4'; // Added subtle guide line
+                
+                const keys = Object.keys(data);
+                keys.forEach((key, index) => {
+                    const childWrapper = document.createElement('div');
+                    childWrapper.className = 'flex items-start';
+                    
+                    if (!isArray) {
+                        const keySpan = document.createElement('span');
+                        keySpan.className = 'json-key mr-2';
+                        keySpan.textContent = `"${key}":`;
+                        childWrapper.appendChild(keySpan);
+                    }
+
+                    childWrapper.appendChild(createTree(data[key]));
+                    
+                    if (index < keys.length - 1) {
+                        const comma = document.createElement('span');
+                        comma.className = 'json-punctuation';
+                        comma.textContent = ',';
+                        childWrapper.appendChild(comma);
+                    }
+
+                    children.appendChild(childWrapper);
+                });
+
+                container.appendChild(children);
+
+                const closing = document.createElement('div');
+                closing.className = 'json-punctuation text-slate-500';
+                closing.style.marginLeft = '6px'; // Align with bracket
+                closing.textContent = isArray ? ']' : '}';
+                container.appendChild(closing);
+
+                header.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggle.classList.toggle('collapsed');
+                    container.classList.toggle('collapsed');
+                });
+
+                return container;
+
+            } else {
+                const span = document.createElement('span');
+                if (type === 'string') {
+                    span.className = 'json-string break-all'; // Break long strings
+                    span.textContent = `"${data}"`;
+                } else if (type === 'number') {
+                    span.className = 'json-number';
+                    span.textContent = data;
+                } else if (type === 'boolean') {
+                    span.className = 'json-boolean';
+                    span.textContent = data;
+                } else if (type === 'null') {
+                    span.className = 'json-null';
+                    span.textContent = 'null';
+                }
+                return span;
+            }
+        }
+
+        // --- Utilities ---
+
+        function getEmptyState() {
+            return `
+                <div class="text-slate-600 text-center mt-32 select-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    <p class="text-xs uppercase tracking-wide opacity-50">Waiting for data...</p>
+                </div>
+            `;
+        }
+
+        function expandAll() {
+            const nodes = outputArea.querySelectorAll('.json-node.collapsed');
+            nodes.forEach(node => {
+                node.classList.remove('collapsed');
+                const toggle = node.querySelector('.json-toggle');
+                if(toggle) toggle.classList.remove('collapsed');
+            });
+        }
+
+        function collapseAll() {
+            const nodes = outputArea.querySelectorAll('.json-node');
+            nodes.forEach(node => {
+                node.classList.add('collapsed');
+                const toggle = node.querySelector('.json-toggle');
+                if(toggle) toggle.classList.add('collapsed');
+            });
+        }
+
+        function showToast(message, isError = false) {
+            const toastEl = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+            
+            msgEl.textContent = message;
+            
+            if (isError) {
+                toastEl.className = "absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-red-900/90 border border-red-700 text-red-100 px-4 py-2 rounded-md shadow-2xl text-xs font-medium z-50 flex items-center gap-2 transition-all duration-300";
+                iconEl.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else {
+                toastEl.className = "absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-emerald-900/90 border border-emerald-700 text-emerald-100 px-4 py-2 rounded-md shadow-2xl text-xs font-medium z-50 flex items-center gap-2 transition-all duration-300";
+                iconEl.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+            }
+
+            requestAnimationFrame(() => {
+                toastEl.classList.remove('translate-y-20', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toastEl.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // Init: Start Empty
+        inputArea.value = '';
+        outputArea.innerHTML = getEmptyState();
+        updateStatus('ready');
+
+    </script>
+</body>
+</html>
