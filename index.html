@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JSON Architect</title>
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         /* Custom Scrollbar */
@@ -106,475 +106,705 @@
         .action-btn {
             position: relative;
         }
+
+        /* Tab Styles */
+        .tab {
+            max-width: 200px;
+            min-width: 120px;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            background-color: #1e293b; /* slate-800 */
+            border-bottom-color: #38bdf8; /* sky-400 */
+            color: #f1f5f9;
+        }
+        .tab:not(.active):hover {
+            background-color: #1e293b;
+            opacity: 0.8;
+        }
     </style>
 </head>
 <body class="bg-[#0b1120] text-slate-300 h-screen flex flex-col overflow-hidden font-sans">
 
     <!-- Header -->
-    <header class="bg-[#0f172a] border-b border-slate-800 p-4 flex justify-between items-center shrink-0 h-16">
+    <header class="bg-[#0f172a] border-b border-slate-800 flex justify-between items-center shrink-0 h-14 px-4">
         <div class="flex items-center gap-3">
-            <div class="bg-blue-500/10 p-2 rounded-lg">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div class="bg-blue-500/10 p-1.5 rounded-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                 </svg>
             </div>
-            <h1 class="text-xl font-bold tracking-tight text-white">JSON <span class="text-blue-400">Architect</span></h1>
+            <h1 class="text-lg font-bold tracking-tight text-white">JSON <span class="text-blue-400">Architect</span></h1>
         </div>
-        <div class="flex items-center gap-4 text-xs font-medium text-slate-500">
-            <span id="global-status">Auto-validating & Formatting Tool</span>
+        <div class="flex items-center gap-3">
+            <span class="text-xs font-medium text-slate-500">Multi-Session</span>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main id="main-container" class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
-        
-        <!-- Input Section -->
-        <section id="input-panel" class="flex flex-col border-b md:border-b-0 border-slate-800 min-h-[300px] w-full md:w-1/2 relative group">
-            <!-- Input Toolbar -->
-            <div class="bg-[#0f172a] px-4 py-3 border-b border-slate-800 flex justify-between items-center">
-                <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">Input</div>
-                <div class="flex items-center gap-3">
-                    <!-- Load Sample Icon -->
-                    <button onclick="loadSample()" class="action-btn text-slate-400 hover:text-blue-400 transition-colors" data-title="Load Sample">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                    </button>
-                    <!-- Minify Icon -->
-                    <button onclick="minifyInput()" class="action-btn text-slate-400 hover:text-white transition-colors" data-title="Minify (Compress)">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                        </svg>
-                    </button>
-                    <!-- Expand/Format Icon -->
-                    <button onclick="formatInput()" class="action-btn text-slate-400 hover:text-blue-400 transition-colors" data-title="Format (Expand)">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-                        </svg>
-                    </button>
-                    <!-- Copy Icon -->
-                    <button onclick="copyInput()" class="action-btn text-slate-400 hover:text-emerald-400 transition-colors" data-title="Copy Raw">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
-                        </svg>
-                    </button>
-                    <!-- Clear Icon -->
-                    <button onclick="clearAll()" class="action-btn text-slate-400 hover:text-red-400 transition-colors" data-title="Clear">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                    </button>
+    <!-- Tab Bar -->
+    <div id="tab-bar-container" class="bg-[#0f172a] border-b border-slate-800 flex items-end px-2 gap-1 h-10 select-none overflow-x-auto">
+        <!-- Tabs will be injected here -->
+        <button id="add-tab-btn" class="p-1.5 mb-1 ml-1 text-slate-400 hover:text-white hover:bg-slate-700 rounded-md transition-colors" title="New Tab">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Workspaces Container -->
+    <div id="workspaces-wrapper" class="flex-1 overflow-hidden relative">
+        <!-- Workspaces will be injected here -->
+    </div>
+
+    <!-- Global Toast -->
+    <div id="toast" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-800 border border-slate-700 text-slate-200 px-4 py-2 rounded-md shadow-2xl text-xs font-medium translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50 flex items-center gap-2">
+        <span id="toast-icon"></span>
+        <span id="toast-msg">Notification</span>
+    </div>
+
+    <!-- Workspace Template -->
+    <template id="workspace-template">
+        <!-- Added 'hidden' by default, removed 'flex' (will be toggled by JS) -->
+        <main class="workspace w-full h-full hidden flex-col md:flex-row overflow-hidden relative">
+            <!-- Input Section -->
+            <section class="input-panel flex flex-col border-b md:border-b-0 border-slate-800 min-h-[300px] w-full md:w-1/2 relative group">
+                <!-- Input Toolbar -->
+                <div class="bg-[#0f172a] px-4 py-3 border-b border-slate-800 flex justify-between items-center">
+                    <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">Input</div>
+                    <div class="flex items-center gap-3">
+                        <button class="action-btn btn-load text-slate-400 hover:text-blue-400 transition-colors" data-title="Load Sample">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        </button>
+                        <button class="action-btn btn-minify text-slate-400 hover:text-white transition-colors" data-title="Minify">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                        </button>
+                        <button class="action-btn btn-format text-slate-400 hover:text-blue-400 transition-colors" data-title="Format">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" /></svg>
+                        </button>
+                        <button class="action-btn btn-copy text-slate-400 hover:text-emerald-400 transition-colors" data-title="Copy">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" /></svg>
+                        </button>
+                        <button class="action-btn btn-clear text-slate-400 hover:text-red-400 transition-colors" data-title="Clear">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                    </div>
                 </div>
-            </div>
-            
-            <div class="relative flex-1 flex flex-col">
-                <textarea 
-                    id="json-input" 
-                    class="flex-1 bg-[#0b1120] p-4 font-mono text-sm focus:outline-none resize-none placeholder-slate-700 leading-relaxed"
-                    placeholder="Paste JSON here to start..."
-                    spellcheck="false"></textarea>
                 
-                <!-- Status Indicator Overlay -->
-                <div id="status-indicator" class="absolute bottom-2 right-4 text-xs font-mono opacity-0 transition-opacity duration-300 pointer-events-none">
-                    <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-400">
-                        <span class="w-2 h-2 rounded-full bg-slate-500" id="status-dot"></span>
-                        <span id="status-text">Ready</span>
-                    </span>
+                <div class="relative flex-1 flex flex-col">
+                    <textarea 
+                        class="json-input flex-1 bg-[#0b1120] p-4 font-mono text-sm focus:outline-none resize-none placeholder-slate-700 leading-relaxed"
+                        placeholder="Paste JSON here to start..."
+                        spellcheck="false"
+                        autocomplete="off"></textarea>
+                    
+                    <div class="status-indicator absolute bottom-2 right-4 text-xs font-mono opacity-0 transition-opacity duration-300 pointer-events-none flex gap-3">
+                        <span class="text-slate-600 id-display">ID: ---</span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-400">
+                            <span class="status-dot w-2 h-2 rounded-full bg-slate-500"></span>
+                            <span class="status-text">Ready</span>
+                        </span>
+                    </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Resizer Handle -->
-        <div id="drag-handle" class="hidden md:flex flex-col justify-center items-center w-1.5 bg-[#0f172a] hover:bg-blue-500 cursor-col-resize transition-colors z-20 flex-shrink-0 border-l border-r border-slate-800 hover:border-blue-500 group">
-             <div class="w-0.5 h-1 bg-slate-700 rounded-full mb-0.5 group-hover:bg-white transition-colors"></div>
-             <div class="w-0.5 h-1 bg-slate-700 rounded-full mb-0.5 group-hover:bg-white transition-colors"></div>
-             <div class="w-0.5 h-1 bg-slate-700 rounded-full group-hover:bg-white transition-colors"></div>
-        </div>
-
-        <!-- Output Section -->
-        <section class="flex-1 flex flex-col bg-[#0f172a] relative">
-            <!-- Output Toolbar -->
-            <div class="bg-[#0f172a] px-4 py-3 border-b border-slate-800 flex justify-between items-center">
-                <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">Visualizer</div>
-                <div class="flex gap-3">
-                    <button onclick="expandAll()" class="action-btn text-slate-400 hover:text-white transition-colors" data-title="Expand All">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-                    </button>
-                    <button onclick="collapseAll()" class="action-btn text-slate-400 hover:text-white transition-colors" data-title="Collapse All">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" /></svg>
-                    </button>
-                </div>
-            </div>
-            
-            <div id="json-output" class="flex-1 p-4 overflow-auto font-mono text-sm relative bg-[#0f172a]">
-                <div class="text-slate-600 text-center mt-32 select-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                    </svg>
-                    <p class="text-xs uppercase tracking-wide opacity-50">Waiting for data...</p>
-                </div>
+            <!-- Resizer Handle -->
+            <div class="drag-handle hidden md:flex flex-col justify-center items-center w-1.5 bg-[#0f172a] hover:bg-blue-500 cursor-col-resize transition-colors z-20 flex-shrink-0 border-l border-r border-slate-800 hover:border-blue-500 group">
+                <div class="w-0.5 h-1 bg-slate-700 rounded-full mb-0.5 group-hover:bg-white transition-colors"></div>
+                <div class="w-0.5 h-1 bg-slate-700 rounded-full mb-0.5 group-hover:bg-white transition-colors"></div>
+                <div class="w-0.5 h-1 bg-slate-700 rounded-full group-hover:bg-white transition-colors"></div>
             </div>
 
-            <!-- Toast -->
-            <div id="toast" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-800 border border-slate-700 text-slate-200 px-4 py-2 rounded-md shadow-2xl text-xs font-medium translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50 flex items-center gap-2">
-                <span id="toast-icon"></span>
-                <span id="toast-msg">Notification</span>
-            </div>
-        </section>
-    </main>
+            <!-- Output Section -->
+            <section class="flex-1 flex flex-col bg-[#0f172a] relative">
+                <div class="bg-[#0f172a] px-4 py-3 border-b border-slate-800 flex justify-between items-center">
+                    <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">Visualizer</div>
+                    <div class="flex gap-3">
+                        <button class="action-btn btn-expand-all text-slate-400 hover:text-white transition-colors" data-title="Expand All">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                        </button>
+                        <button class="action-btn btn-collapse-all text-slate-400 hover:text-white transition-colors" data-title="Collapse All">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" /></svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="json-output flex-1 p-4 overflow-auto font-mono text-sm relative bg-[#0f172a]">
+                    <!-- Empty State (injected by JS initially) -->
+                </div>
+            </section>
+        </main>
+    </template>
 
     <script>
-        const inputArea = document.getElementById('json-input');
-        const outputArea = document.getElementById('json-output');
+        // Global Utility: Toast
         const toast = document.getElementById('toast');
-        const statusIndicator = document.getElementById('status-indicator');
-        const statusDot = document.getElementById('status-dot');
-        const statusText = document.getElementById('status-text');
-
-        let debounceTimer;
-
-        // --- Drag Resizer Logic ---
-        const resizer = document.getElementById('drag-handle');
-        const leftSide = document.getElementById('input-panel');
-        const container = document.getElementById('main-container');
-        
-        // Track mouse position
-        let resizeStartX = 0;
-        let resizeStartWidth = 0;
-
-        const mouseDownHandler = function(e) {
-            // Get current mouse position
-            resizeStartX = e.clientX;
-            
-            // Calculate current width of left panel
-            const leftStyles = window.getComputedStyle(leftSide);
-            resizeStartWidth = parseInt(leftStyles.width, 10);
-
-            // Attach listeners to document (so you can drag outside the handle)
-            document.addEventListener('mousemove', mouseMoveHandler);
-            document.addEventListener('mouseup', mouseUpHandler);
-            
-            // Visual feedback
-            resizer.classList.add('bg-blue-600', 'border-blue-600');
-            document.body.style.cursor = 'col-resize';
-            document.body.style.userSelect = 'none'; // Prevent text selection while dragging
-            // Add pointer-events-none to frames/inputs to prevent stealing focus
-            inputArea.style.pointerEvents = 'none'; 
-            outputArea.style.pointerEvents = 'none';
-        };
-
-        const mouseMoveHandler = function(e) {
-            // How far the mouse has moved
-            const dx = e.clientX - resizeStartX;
-            
-            const newLeftWidth = resizeStartWidth + dx;
-            const containerWidth = container.getBoundingClientRect().width;
-            
-            // Constraints: Min 20% and Max 80% of container
-            if (newLeftWidth > containerWidth * 0.2 && newLeftWidth < containerWidth * 0.8) {
-                leftSide.style.width = `${newLeftWidth}px`;
-            }
-        };
-
-        const mouseUpHandler = function() {
-            // Remove listeners
-            document.removeEventListener('mousemove', mouseMoveHandler);
-            document.removeEventListener('mouseup', mouseUpHandler);
-
-            // Reset visual feedback
-            resizer.classList.remove('bg-blue-600', 'border-blue-600');
-            document.body.style.cursor = '';
-            document.body.style.userSelect = '';
-            inputArea.style.pointerEvents = ''; 
-            outputArea.style.pointerEvents = '';
-        };
-        
-        resizer.addEventListener('mousedown', mouseDownHandler);
-
-        // Reset layout on mobile resize to prevent broken layout
-        window.addEventListener('resize', () => {
-            if (window.innerWidth < 768) {
-                leftSide.style.width = ''; // Clear inline width style
-            }
-        });
-
-        // --- Event Listeners ---
-        
-        // Auto-convert on input with debounce
-        inputArea.addEventListener('input', () => {
-            clearTimeout(debounceTimer);
-            updateStatus('processing');
-            debounceTimer = setTimeout(() => {
-                const raw = inputArea.value.trim();
-                if (raw) {
-                    processJSON(raw, false); // false = silent mode (no error toast)
-                } else {
-                    outputArea.innerHTML = getEmptyState();
-                    updateStatus('ready');
-                }
-            }, 300); // 300ms delay
-        });
-
-        // --- Core Functions ---
-
-        function loadSample() {
-            const sample = {
-                "projectName": "JSON Architect",
-                "version": 2.0,
-                "isActive": true,
-                "features": [
-                    "Real-time Validation",
-                    "Syntax Highlighting",
-                    "Minification"
-                ],
-                "settings": {
-                    "theme": "Dark",
-                    "autoSave": false,
-                    "maxLines": null
-                }
-            };
-            inputArea.value = JSON.stringify(sample, null, 4);
-            processJSON(inputArea.value, false);
-            showToast("Sample Loaded");
-        }
-
-        function processJSON(raw, showToastOnError = true) {
-            try {
-                const parsed = JSON.parse(raw);
-                
-                // Render Tree
-                outputArea.innerHTML = '';
-                const tree = createTree(parsed);
-                tree.className = 'json-tree';
-                outputArea.appendChild(tree);
-                
-                updateStatus('valid');
-                return parsed;
-
-            } catch (e) {
-                updateStatus('error');
-                if (showToastOnError) {
-                    showToast("Invalid JSON: " + e.message, true);
-                }
-                // Optional: Show error in output area nicely
-                outputArea.innerHTML = `
-                    <div class="mt-10 p-4 mx-4 bg-red-500/10 border border-red-500/20 rounded text-red-400 text-xs font-mono">
-                        <div class="font-bold mb-1">PARSING ERROR</div>
-                        ${e.message}
-                    </div>
-                `;
-                return null;
-            }
-        }
-
-        function minifyInput() {
-            const raw = inputArea.value.trim();
-            if (!raw) return;
-            const parsed = processJSON(raw, true); // Validate first
-            if (parsed) {
-                inputArea.value = JSON.stringify(parsed);
-                showToast("JSON Minified");
-            }
-        }
-
-        function formatInput() {
-            const raw = inputArea.value.trim();
-            if (!raw) return;
-            const parsed = processJSON(raw, true); // Validate first
-            if (parsed) {
-                inputArea.value = JSON.stringify(parsed, null, 4);
-                showToast("JSON Formatted");
-            }
-        }
-
-        function copyInput() {
-            const raw = inputArea.value;
-            if (!raw) return;
-            navigator.clipboard.writeText(raw).then(() => showToast("Input Copied"));
-        }
-
-        function clearAll() {
-            inputArea.value = '';
-            outputArea.innerHTML = getEmptyState();
-            updateStatus('ready');
-            inputArea.focus();
-        }
-
-        // --- Status Management ---
-
-        function updateStatus(state) {
-            statusIndicator.classList.remove('opacity-0');
-            
-            if (state === 'processing') {
-                statusDot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse';
-                statusText.textContent = 'Processing...';
-                statusText.className = 'text-blue-400';
-            } else if (state === 'valid') {
-                statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                statusText.textContent = 'Valid JSON';
-                statusText.className = 'text-emerald-400';
-                setTimeout(() => statusIndicator.classList.add('opacity-0'), 2000);
-            } else if (state === 'error') {
-                statusDot.className = 'w-2 h-2 rounded-full bg-red-500';
-                statusText.textContent = 'Invalid Syntax';
-                statusText.className = 'text-red-400';
-            } else {
-                statusIndicator.classList.add('opacity-0');
-            }
-        }
-
-        // --- Tree Generation (Same core logic, styled) ---
-
-        function createTree(data) {
-            const type = data === null ? 'null' : Array.isArray(data) ? 'array' : typeof data;
-            
-            if (type === 'object' || type === 'array') {
-                const isArray = type === 'array';
-                const container = document.createElement('div');
-                container.className = 'json-node';
-                
-                const header = document.createElement('div');
-                header.className = 'json-header hover-bg flex items-center';
-                
-                const toggle = document.createElement('span');
-                toggle.className = 'json-toggle text-slate-500';
-                toggle.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3 h-3"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>`;
-                
-                const openBracket = document.createElement('span');
-                openBracket.className = 'json-punctuation text-slate-500';
-                openBracket.textContent = isArray ? '[' : '{';
-                
-                const preview = document.createElement('span');
-                preview.className = 'json-preview';
-                const childCount = Object.keys(data).length;
-                preview.textContent = `${childCount} item${childCount !== 1 ? 's' : ''}`;
-                
-                header.appendChild(toggle);
-                header.appendChild(openBracket);
-                header.appendChild(preview);
-                container.appendChild(header);
-
-                const children = document.createElement('div');
-                children.className = 'json-children border-l border-slate-700/50 ml-1.5 pl-4'; // Added subtle guide line
-                
-                const keys = Object.keys(data);
-                keys.forEach((key, index) => {
-                    const childWrapper = document.createElement('div');
-                    childWrapper.className = 'flex items-start';
-                    
-                    if (!isArray) {
-                        const keySpan = document.createElement('span');
-                        keySpan.className = 'json-key mr-2';
-                        keySpan.textContent = `"${key}":`;
-                        childWrapper.appendChild(keySpan);
-                    }
-
-                    childWrapper.appendChild(createTree(data[key]));
-                    
-                    if (index < keys.length - 1) {
-                        const comma = document.createElement('span');
-                        comma.className = 'json-punctuation';
-                        comma.textContent = ',';
-                        childWrapper.appendChild(comma);
-                    }
-
-                    children.appendChild(childWrapper);
-                });
-
-                container.appendChild(children);
-
-                const closing = document.createElement('div');
-                closing.className = 'json-punctuation text-slate-500';
-                closing.style.marginLeft = '6px'; // Align with bracket
-                closing.textContent = isArray ? ']' : '}';
-                container.appendChild(closing);
-
-                header.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    toggle.classList.toggle('collapsed');
-                    container.classList.toggle('collapsed');
-                });
-
-                return container;
-
-            } else {
-                const span = document.createElement('span');
-                if (type === 'string') {
-                    span.className = 'json-string break-all'; // Break long strings
-                    span.textContent = `"${data}"`;
-                } else if (type === 'number') {
-                    span.className = 'json-number';
-                    span.textContent = data;
-                } else if (type === 'boolean') {
-                    span.className = 'json-boolean';
-                    span.textContent = data;
-                } else if (type === 'null') {
-                    span.className = 'json-null';
-                    span.textContent = 'null';
-                }
-                return span;
-            }
-        }
-
-        // --- Utilities ---
-
-        function getEmptyState() {
-            return `
-                <div class="text-slate-600 text-center mt-32 select-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                    </svg>
-                    <p class="text-xs uppercase tracking-wide opacity-50">Waiting for data...</p>
-                </div>
-            `;
-        }
-
-        function expandAll() {
-            const nodes = outputArea.querySelectorAll('.json-node.collapsed');
-            nodes.forEach(node => {
-                node.classList.remove('collapsed');
-                const toggle = node.querySelector('.json-toggle');
-                if(toggle) toggle.classList.remove('collapsed');
-            });
-        }
-
-        function collapseAll() {
-            const nodes = outputArea.querySelectorAll('.json-node');
-            nodes.forEach(node => {
-                node.classList.add('collapsed');
-                const toggle = node.querySelector('.json-toggle');
-                if(toggle) toggle.classList.add('collapsed');
-            });
-        }
-
         function showToast(message, isError = false) {
-            const toastEl = document.getElementById('toast');
             const msgEl = document.getElementById('toast-msg');
             const iconEl = document.getElementById('toast-icon');
             
             msgEl.textContent = message;
             
             if (isError) {
-                toastEl.className = "absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-red-900/90 border border-red-700 text-red-100 px-4 py-2 rounded-md shadow-2xl text-xs font-medium z-50 flex items-center gap-2 transition-all duration-300";
+                toast.className = "absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-red-900/90 border border-red-700 text-red-100 px-4 py-2 rounded-md shadow-2xl text-xs font-medium z-50 flex items-center gap-2 transition-all duration-300";
                 iconEl.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
             } else {
-                toastEl.className = "absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-emerald-900/90 border border-emerald-700 text-emerald-100 px-4 py-2 rounded-md shadow-2xl text-xs font-medium z-50 flex items-center gap-2 transition-all duration-300";
+                toast.className = "absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-emerald-900/90 border border-emerald-700 text-emerald-100 px-4 py-2 rounded-md shadow-2xl text-xs font-medium z-50 flex items-center gap-2 transition-all duration-300";
                 iconEl.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
             }
 
             requestAnimationFrame(() => {
-                toastEl.classList.remove('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-20', 'opacity-0');
             });
 
             setTimeout(() => {
-                toastEl.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.add('translate-y-20', 'opacity-0');
             }, 2500);
         }
 
-        // Init: Start Empty
-        inputArea.value = '';
-        outputArea.innerHTML = getEmptyState();
-        updateStatus('ready');
+        // --- Storage Utilities ---
+        const STORAGE_PREFIX = 'json_architect_';
+        const Storage = {
+            getTabs() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_PREFIX + 'tabs_list');
+                    const data = JSON.parse(raw);
+                    if (!Array.isArray(data)) return [];
+                    
+                    // Migration Logic: Upgrade old string IDs to Object format
+                    if (data.length > 0 && typeof data[0] === 'string') {
+                        return data
+                            .filter(id => id && id !== 'null') // Filter bad data
+                            .map(id => ({ 
+                                id: id, 
+                                name: `Tab ${id.substring(0,4)}` 
+                            }));
+                    }
+                    
+                    // Return valid objects only
+                    return data.filter(t => t && t.id);
+                } catch { return []; }
+            },
+            setTabs(tabs) {
+                // Save array of objects {id, name}
+                localStorage.setItem(STORAGE_PREFIX + 'tabs_list', JSON.stringify(tabs));
+            },
+            getTabState(id) {
+                try {
+                    return JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'tab_' + id));
+                } catch { return null; }
+            },
+            setTabState(id, data) {
+                localStorage.setItem(STORAGE_PREFIX + 'tab_' + id, JSON.stringify(data));
+            },
+            removeTabState(id) {
+                localStorage.removeItem(STORAGE_PREFIX + 'tab_' + id);
+            },
+            wipeAll() {
+                Object.keys(localStorage).forEach(key => {
+                    if (key.startsWith(STORAGE_PREFIX)) {
+                        localStorage.removeItem(key);
+                    }
+                });
+            }
+        };
+
+        // --- Workspace Class ---
+        class Workspace {
+            constructor(id, name, isNew = false) {
+                this.id = String(id);
+                this.name = name || `Tab ${this.id.substring(0,4)}`;
+                this.debounceTimer = null;
+                
+                // Clone Template
+                const template = document.getElementById('workspace-template');
+                this.element = template.content.cloneNode(true).firstElementChild;
+                this.element.id = `workspace-${this.id}`;
+                this.element.dataset.id = this.id;
+                
+                // Select internal elements
+                this.inputArea = this.element.querySelector('.json-input');
+                this.outputArea = this.element.querySelector('.json-output');
+                this.resizer = this.element.querySelector('.drag-handle');
+                this.leftSide = this.element.querySelector('.input-panel');
+                
+                // Status Elements
+                this.statusIndicator = this.element.querySelector('.status-indicator');
+                this.statusDot = this.element.querySelector('.status-dot');
+                this.statusText = this.element.querySelector('.status-text');
+                this.idDisplay = this.element.querySelector('.id-display');
+
+                this.idDisplay.textContent = `ID: ${this.id.substring(0,6)}`;
+
+                // Load State
+                if (!isNew) {
+                    const savedState = Storage.getTabState(this.id);
+                    if (savedState) {
+                        if (savedState.content) {
+                            this.inputArea.value = savedState.content;
+                            setTimeout(() => this.processJSON(savedState.content, false), 0);
+                        }
+                        if (savedState.width) {
+                            this.leftSide.style.width = savedState.width;
+                        }
+                    } else {
+                        this.outputArea.innerHTML = this.getEmptyState();
+                    }
+                } else {
+                    this.outputArea.innerHTML = this.getEmptyState();
+                }
+                
+                this.bindEvents();
+                this.initResizer();
+            }
+
+            bindEvents() {
+                this.inputArea.addEventListener('input', () => {
+                    clearTimeout(this.debounceTimer);
+                    this.updateStatus('processing');
+                    this.debounceTimer = setTimeout(() => {
+                        this.saveState();
+                        const raw = this.inputArea.value.trim();
+                        if (raw) {
+                            this.processJSON(raw, false);
+                        } else {
+                            this.outputArea.innerHTML = this.getEmptyState();
+                            this.updateStatus('ready');
+                        }
+                    }, 300);
+                });
+
+                this.element.querySelector('.btn-load').onclick = () => this.loadSample();
+                this.element.querySelector('.btn-minify').onclick = () => this.minify();
+                this.element.querySelector('.btn-format').onclick = () => this.format();
+                this.element.querySelector('.btn-copy').onclick = () => this.copy();
+                this.element.querySelector('.btn-clear').onclick = () => this.clear();
+                this.element.querySelector('.btn-expand-all').onclick = () => this.expandAll();
+                this.element.querySelector('.btn-collapse-all').onclick = () => this.collapseAll();
+            }
+
+            saveState() {
+                Storage.setTabState(this.id, {
+                    content: this.inputArea.value,
+                    width: this.leftSide.style.width
+                });
+            }
+
+            processJSON(raw, showToastOnError = true) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    this.outputArea.innerHTML = '';
+                    const tree = this.createTree(parsed);
+                    tree.className = 'json-tree';
+                    this.outputArea.appendChild(tree);
+                    this.updateStatus('valid');
+                    return parsed;
+                } catch (e) {
+                    this.updateStatus('error');
+                    if (showToastOnError) showToast("Invalid JSON: " + e.message, true);
+                    return null;
+                }
+            }
+
+            createTree(data) {
+                const type = data === null ? 'null' : Array.isArray(data) ? 'array' : typeof data;
+                
+                if (type === 'object' || type === 'array') {
+                    const isArray = type === 'array';
+                    const container = document.createElement('div');
+                    container.className = 'json-node';
+                    
+                    const header = document.createElement('div');
+                    header.className = 'json-header hover-bg flex items-center';
+                    
+                    const toggle = document.createElement('span');
+                    toggle.className = 'json-toggle text-slate-500';
+                    toggle.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3 h-3"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>`;
+                    
+                    const openBracket = document.createElement('span');
+                    openBracket.className = 'json-punctuation text-slate-500';
+                    openBracket.textContent = isArray ? '[' : '{';
+                    
+                    const preview = document.createElement('span');
+                    preview.className = 'json-preview';
+                    const childCount = Object.keys(data).length;
+                    preview.textContent = `${childCount} item${childCount !== 1 ? 's' : ''}`;
+                    
+                    header.appendChild(toggle);
+                    header.appendChild(openBracket);
+                    header.appendChild(preview);
+                    container.appendChild(header);
+
+                    const children = document.createElement('div');
+                    children.className = 'json-children border-l border-slate-700/50 ml-1.5 pl-4';
+                    
+                    const keys = Object.keys(data);
+                    keys.forEach((key, index) => {
+                        const childWrapper = document.createElement('div');
+                        childWrapper.className = 'flex items-start';
+                        if (!isArray) {
+                            const keySpan = document.createElement('span');
+                            keySpan.className = 'json-key mr-2';
+                            keySpan.textContent = `"${key}":`;
+                            childWrapper.appendChild(keySpan);
+                        }
+                        childWrapper.appendChild(this.createTree(data[key]));
+                        if (index < keys.length - 1) {
+                            const comma = document.createElement('span');
+                            comma.className = 'json-punctuation';
+                            comma.textContent = ',';
+                            childWrapper.appendChild(comma);
+                        }
+                        children.appendChild(childWrapper);
+                    });
+
+                    container.appendChild(children);
+                    const closing = document.createElement('div');
+                    closing.className = 'json-punctuation text-slate-500';
+                    closing.style.marginLeft = '6px';
+                    closing.textContent = isArray ? ']' : '}';
+                    container.appendChild(closing);
+
+                    header.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggle.classList.toggle('collapsed');
+                        container.classList.toggle('collapsed');
+                    });
+                    return container;
+                } else {
+                    const span = document.createElement('span');
+                    if (type === 'string') {
+                        span.className = 'json-string break-all';
+                        span.textContent = `"${data}"`;
+                    } else if (type === 'number') {
+                        span.className = 'json-number';
+                        span.textContent = data;
+                    } else if (type === 'boolean') {
+                        span.className = 'json-boolean';
+                        span.textContent = data;
+                    } else if (type === 'null') {
+                        span.className = 'json-null';
+                        span.textContent = 'null';
+                    }
+                    return span;
+                }
+            }
+
+            loadSample() {
+                const sample = {
+                    "tab_id": this.id,
+                    "random": Math.floor(Math.random() * 1000),
+                    "data": { "key": "value", "items": [1, 2, 3] }
+                };
+                this.inputArea.value = JSON.stringify(sample, null, 4);
+                this.saveState();
+                this.processJSON(this.inputArea.value, false);
+                showToast("Sample Loaded");
+            }
+
+            minify() {
+                const raw = this.inputArea.value.trim();
+                if(!raw) return;
+                const parsed = this.processJSON(raw, true);
+                if(parsed) {
+                    this.inputArea.value = JSON.stringify(parsed);
+                    this.saveState();
+                    showToast("JSON Minified");
+                }
+            }
+
+            format() {
+                const raw = this.inputArea.value.trim();
+                if(!raw) return;
+                const parsed = this.processJSON(raw, true);
+                if(parsed) {
+                    this.inputArea.value = JSON.stringify(parsed, null, 4);
+                    this.saveState();
+                    showToast("JSON Formatted");
+                }
+            }
+
+            copy() {
+                const raw = this.inputArea.value;
+                if(!raw) return;
+                navigator.clipboard.writeText(raw).then(() => showToast("Input Copied"));
+            }
+
+            clear() {
+                this.inputArea.value = '';
+                this.saveState();
+                this.outputArea.innerHTML = this.getEmptyState();
+                this.updateStatus('ready');
+                this.inputArea.focus();
+            }
+
+            expandAll() {
+                this.outputArea.querySelectorAll('.json-node.collapsed').forEach(n => {
+                    n.classList.remove('collapsed');
+                    n.querySelector('.json-toggle')?.classList.remove('collapsed');
+                });
+            }
+
+            collapseAll() {
+                this.outputArea.querySelectorAll('.json-node').forEach(n => {
+                    n.classList.add('collapsed');
+                    n.querySelector('.json-toggle')?.classList.add('collapsed');
+                });
+            }
+
+            updateStatus(state) {
+                this.statusIndicator.classList.remove('opacity-0');
+                if (state === 'processing') {
+                    this.statusDot.className = 'status-dot w-2 h-2 rounded-full bg-blue-500 animate-pulse';
+                    this.statusText.textContent = 'Processing...';
+                    this.statusText.className = 'status-text text-blue-400';
+                } else if (state === 'valid') {
+                    this.statusDot.className = 'status-dot w-2 h-2 rounded-full bg-emerald-500';
+                    this.statusText.textContent = 'Valid JSON';
+                    this.statusText.className = 'status-text text-emerald-400';
+                    setTimeout(() => this.statusIndicator.classList.add('opacity-0'), 2000);
+                } else if (state === 'error') {
+                    this.statusDot.className = 'status-dot w-2 h-2 rounded-full bg-red-500';
+                    this.statusText.textContent = 'Invalid Syntax';
+                    this.statusText.className = 'status-text text-red-400';
+                } else {
+                    this.statusIndicator.classList.add('opacity-0');
+                }
+            }
+
+            getEmptyState() {
+                return `
+                    <div class="text-slate-600 text-center mt-32 select-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                        <p class="text-xs uppercase tracking-wide opacity-50">Waiting for data...</p>
+                    </div>
+                `;
+            }
+
+            initResizer() {
+                let resizeStartX = 0;
+                let resizeStartWidth = 0;
+
+                const mouseDownHandler = (e) => {
+                    resizeStartX = e.clientX;
+                    const leftStyles = window.getComputedStyle(this.leftSide);
+                    resizeStartWidth = parseInt(leftStyles.width, 10);
+
+                    document.addEventListener('mousemove', mouseMoveHandler);
+                    document.addEventListener('mouseup', mouseUpHandler);
+                    
+                    this.resizer.classList.add('bg-blue-600', 'border-blue-600');
+                    document.body.style.cursor = 'col-resize';
+                    document.body.style.userSelect = 'none';
+                    this.inputArea.style.pointerEvents = 'none'; 
+                    this.outputArea.style.pointerEvents = 'none';
+                };
+
+                const mouseMoveHandler = (e) => {
+                    const dx = e.clientX - resizeStartX;
+                    const newLeftWidth = resizeStartWidth + dx;
+                    const containerWidth = this.element.getBoundingClientRect().width;
+                    if (newLeftWidth > containerWidth * 0.2 && newLeftWidth < containerWidth * 0.8) {
+                        this.leftSide.style.width = `${newLeftWidth}px`;
+                        this.saveState();
+                    }
+                };
+
+                const mouseUpHandler = () => {
+                    document.removeEventListener('mousemove', mouseMoveHandler);
+                    document.removeEventListener('mouseup', mouseUpHandler);
+                    
+                    this.resizer.classList.remove('bg-blue-600', 'border-blue-600');
+                    document.body.style.cursor = '';
+                    document.body.style.userSelect = '';
+                    this.inputArea.style.pointerEvents = ''; 
+                    this.outputArea.style.pointerEvents = '';
+                };
+
+                this.resizer.addEventListener('mousedown', mouseDownHandler);
+                
+                const resizeObs = new ResizeObserver(entries => {
+                    if(window.innerWidth < 768) this.leftSide.style.width = '';
+                });
+                resizeObs.observe(document.body);
+            }
+        }
+
+        // --- Tab Manager ---
+        const TabManager = {
+            tabs: [],
+            activeTabId: null,
+            container: document.getElementById('workspaces-wrapper'),
+            tabBar: document.getElementById('tab-bar-container'),
+            addBtn: document.getElementById('add-tab-btn'),
+            
+            init() {
+                this.addBtn.onclick = () => this.addTab();
+                
+                let savedTabs = Storage.getTabs();
+                // Ensure unique IDs
+                const seenIds = new Set();
+                savedTabs = savedTabs.filter(t => {
+                    if(seenIds.has(t.id)) return false;
+                    seenIds.add(t.id);
+                    return true;
+                });
+                
+                if (savedTabs.length > 0) {
+                    savedTabs.forEach(tabObj => this.createTabUI(tabObj, false));
+                    this.switchTab(savedTabs[0].id);
+                } else {
+                    this.addTab();
+                }
+
+                // Save cleaned list back
+                this.saveTabsList();
+            },
+
+            generateId() {
+                return Math.random().toString(36).substring(2, 8);
+            },
+
+            addTab() {
+                const newId = this.generateId();
+                const newName = `Tab ${newId.substring(0,4)}`;
+                this.createTabUI({id: newId, name: newName}, true);
+                this.saveTabsList();
+                this.switchTab(newId);
+            },
+
+            createTabUI(tabObj, isNew) {
+                const workspace = new Workspace(tabObj.id, tabObj.name, isNew);
+                this.tabs.push(workspace);
+                this.container.appendChild(workspace.element);
+                
+                const tabBtn = document.createElement('div');
+                tabBtn.className = 'tab flex items-center justify-between px-3 py-2 bg-slate-800 text-slate-400 text-xs font-medium rounded-t-lg border-b-2 border-transparent cursor-pointer select-none';
+                tabBtn.dataset.tabId = tabObj.id;
+                
+                // Name Span
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'truncate mr-2 max-w-[100px] outline-none border border-transparent rounded px-1';
+                nameSpan.textContent = tabObj.name;
+                nameSpan.title = "Double click to rename";
+
+                // Rename Logic
+                nameSpan.addEventListener('dblclick', (e) => {
+                    e.stopPropagation();
+                    nameSpan.contentEditable = true;
+                    nameSpan.focus();
+                    nameSpan.classList.add('bg-slate-700', 'text-white', 'border-slate-600');
+                    
+                    // Select all text
+                    const range = document.createRange();
+                    range.selectNodeContents(nameSpan);
+                    const sel = window.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                });
+
+                const finishEditing = () => {
+                    nameSpan.contentEditable = false;
+                    nameSpan.classList.remove('bg-slate-700', 'text-white', 'border-slate-600');
+                    workspace.name = nameSpan.textContent.trim() || "Untitled";
+                    nameSpan.textContent = workspace.name;
+                    this.saveTabsList();
+                };
+
+                nameSpan.addEventListener('blur', finishEditing);
+                nameSpan.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        nameSpan.blur();
+                    }
+                });
+
+                const closeBtn = document.createElement('span');
+                closeBtn.className = 'tab-close hover:bg-slate-700 hover:text-red-400 rounded-full p-0.5 transition-colors flex-shrink-0';
+                closeBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>`;
+
+                tabBtn.appendChild(nameSpan);
+                tabBtn.appendChild(closeBtn);
+
+                tabBtn.onclick = (e) => {
+                    // Ignore clicks if editing
+                    if (nameSpan.isContentEditable) return;
+                    if (!e.target.closest('.tab-close')) {
+                        this.switchTab(tabObj.id);
+                    }
+                };
+
+                closeBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    this.closeTab(tabObj.id);
+                };
+
+                this.tabBar.insertBefore(tabBtn, this.addBtn);
+            },
+
+            switchTab(id) {
+                this.activeTabId = String(id);
+
+                this.tabs.forEach(ws => {
+                    const wsId = String(ws.id);
+                    if (wsId === this.activeTabId) {
+                        ws.element.classList.remove('hidden');
+                        ws.element.classList.add('flex');
+                    } else {
+                        ws.element.classList.add('hidden');
+                        ws.element.classList.remove('flex');
+                    }
+                });
+
+                Array.from(this.tabBar.children).forEach(child => {
+                    if (child.dataset.tabId) {
+                        if (String(child.dataset.tabId) === this.activeTabId) {
+                            child.classList.add('active');
+                        } else {
+                            child.classList.remove('active');
+                        }
+                    }
+                });
+            },
+
+            closeTab(id) {
+                const index = this.tabs.findIndex(t => t.id === id);
+                if (index === -1) return;
+
+                Storage.removeTabState(id);
+
+                const workspace = this.tabs[index];
+                workspace.element.remove();
+                
+                const tabBtn = this.tabBar.querySelector(`[data-tab-id="${id}"]`);
+                if(tabBtn) tabBtn.remove();
+
+                this.tabs.splice(index, 1);
+                this.saveTabsList();
+
+                if (this.tabs.length === 0) {
+                    this.addTab();
+                    return;
+                }
+
+                if (this.activeTabId === id) {
+                    const newIndex = Math.max(0, index - 1);
+                    this.switchTab(this.tabs[newIndex].id);
+                }
+            },
+
+            saveTabsList() {
+                // Map to objects {id, name}
+                const data = this.tabs.map(t => ({
+                    id: t.id,
+                    name: t.name
+                }));
+                Storage.setTabs(data);
+            }
+        };
+
+        TabManager.init();
 
     </script>
 </body>
