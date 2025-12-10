@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JSON Architect</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         /* Custom Scrollbar */
@@ -125,10 +126,10 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 flex flex-col md:flex-row overflow-hidden">
+    <main id="main-container" class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
         
         <!-- Input Section -->
-        <section class="flex-1 flex flex-col border-b md:border-b-0 md:border-r border-slate-800 min-h-[300px]">
+        <section id="input-panel" class="flex flex-col border-b md:border-b-0 border-slate-800 min-h-[300px] w-full md:w-1/2 relative group">
             <!-- Input Toolbar -->
             <div class="bg-[#0f172a] px-4 py-3 border-b border-slate-800 flex justify-between items-center">
                 <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">Input</div>
@@ -183,6 +184,13 @@
             </div>
         </section>
 
+        <!-- Resizer Handle -->
+        <div id="drag-handle" class="hidden md:flex flex-col justify-center items-center w-1.5 bg-[#0f172a] hover:bg-blue-500 cursor-col-resize transition-colors z-20 flex-shrink-0 border-l border-r border-slate-800 hover:border-blue-500 group">
+             <div class="w-0.5 h-1 bg-slate-700 rounded-full mb-0.5 group-hover:bg-white transition-colors"></div>
+             <div class="w-0.5 h-1 bg-slate-700 rounded-full mb-0.5 group-hover:bg-white transition-colors"></div>
+             <div class="w-0.5 h-1 bg-slate-700 rounded-full group-hover:bg-white transition-colors"></div>
+        </div>
+
         <!-- Output Section -->
         <section class="flex-1 flex flex-col bg-[#0f172a] relative">
             <!-- Output Toolbar -->
@@ -224,6 +232,71 @@
         const statusText = document.getElementById('status-text');
 
         let debounceTimer;
+
+        // --- Drag Resizer Logic ---
+        const resizer = document.getElementById('drag-handle');
+        const leftSide = document.getElementById('input-panel');
+        const container = document.getElementById('main-container');
+        
+        // Track mouse position
+        let resizeStartX = 0;
+        let resizeStartWidth = 0;
+
+        const mouseDownHandler = function(e) {
+            // Get current mouse position
+            resizeStartX = e.clientX;
+            
+            // Calculate current width of left panel
+            const leftStyles = window.getComputedStyle(leftSide);
+            resizeStartWidth = parseInt(leftStyles.width, 10);
+
+            // Attach listeners to document (so you can drag outside the handle)
+            document.addEventListener('mousemove', mouseMoveHandler);
+            document.addEventListener('mouseup', mouseUpHandler);
+            
+            // Visual feedback
+            resizer.classList.add('bg-blue-600', 'border-blue-600');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none'; // Prevent text selection while dragging
+            // Add pointer-events-none to frames/inputs to prevent stealing focus
+            inputArea.style.pointerEvents = 'none'; 
+            outputArea.style.pointerEvents = 'none';
+        };
+
+        const mouseMoveHandler = function(e) {
+            // How far the mouse has moved
+            const dx = e.clientX - resizeStartX;
+            
+            const newLeftWidth = resizeStartWidth + dx;
+            const containerWidth = container.getBoundingClientRect().width;
+            
+            // Constraints: Min 20% and Max 80% of container
+            if (newLeftWidth > containerWidth * 0.2 && newLeftWidth < containerWidth * 0.8) {
+                leftSide.style.width = `${newLeftWidth}px`;
+            }
+        };
+
+        const mouseUpHandler = function() {
+            // Remove listeners
+            document.removeEventListener('mousemove', mouseMoveHandler);
+            document.removeEventListener('mouseup', mouseUpHandler);
+
+            // Reset visual feedback
+            resizer.classList.remove('bg-blue-600', 'border-blue-600');
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+            inputArea.style.pointerEvents = ''; 
+            outputArea.style.pointerEvents = '';
+        };
+        
+        resizer.addEventListener('mousedown', mouseDownHandler);
+
+        // Reset layout on mobile resize to prevent broken layout
+        window.addEventListener('resize', () => {
+            if (window.innerWidth < 768) {
+                leftSide.style.width = ''; // Clear inline width style
+            }
+        });
 
         // --- Event Listeners ---
         
